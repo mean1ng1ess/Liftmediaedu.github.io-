@@ -41,6 +41,16 @@ async function loadTpl() {
     const T = await tplModule();
     const saved = await T.loadTemplate();
     if (!saved) return;
+    // 목민 청년부 틀이 새 판으로 바뀌었으면 예전 틀은 버리고 버튼 누를 때 새로 받음
+    if (saved.name === CHURCH.name && load("cppt.churchTpl", "") !== CHURCH.version) {
+      await T.clearTemplate();
+      if (hasFixed()) {
+        state.service.items = state.service.items.filter((it) => it.kind !== "fixed")
+          .map((it) => (it.kind === "song" ? { ...it, data: { ...it.data, tplLead: undefined, tplClosing: undefined } } : it));
+        persist(); render();
+      }
+      return;
+    }
     tpl.name = saved.name; tpl.data = saved.data;
     tpl.analysis = await T.analyzeTemplate(saved.data);
     tpl.scriptureInfo = (i) => T.scriptureSectionInfo(tpl.analysis, i);
@@ -353,8 +363,8 @@ const DESIGN_FIELDS = [
     ["sectionMode", "PPT 구역 나누기", "select", [["part", "파트마다 (Verse/Chorus/Bridge)"], ["song", "곡마다"]]],
     ["sectionNaming", "구역 이름", "select", [["long", "곡 - Verse 1"], ["short", "곡(v1) · 곡(c) · 곡(b)"]]],
     ["partTitleSlide", "파트마다 곡 제목 슬라이드로 시작", "check"],
-    ["footerText", "모든 장 아래 문구 (예: 2026 Connection 목청)", "text"],
-    ["cardImage", "순서 카드 배경 (대표기도·봉독·설교·축도)", "image"],
+    ["footerText", "모든 장 아래 문구 (예: 2027 First Kingdom 목청)", "text"],
+    ["cardImage", "순서 카드 배경 (대표기도·봉독·설교·봉헌)", "image"],
     ["showLabel", "구석에 파트 이름 표시", "check"], ["showSongTitle", "곡 첫 장에 제목 작게", "check"],
     ["songTitleSlide", "곡마다 제목 슬라이드", "check"], ["blankAfterSong", "곡 끝에 빈 슬라이드", "check"], ["autoShrink", "넘치면 글자 줄이기", "check"]]],
   ["제목·본문 글자", [["titleStyle.size", "표지 제목 크기", "number", 12, 140], ["titleStyle.color", "표지 제목 색", "color"],
@@ -382,7 +392,7 @@ function renderDesign(main) {
   main.innerHTML = `
     <div class="tplBox">
       <h3>⛪ 우리 교회 PPT 틀</h3>
-      ${tpl.data ? `<p>✅ <b>${esc(tpl.name)}</b><br><small>구역 ${tpl.analysis ? tpl.analysis.sections.length : "?"}개 · 찬양이 아닌 부분(예배 시작, 사도신경, 기도·봉독·설교 카드, 말씀, 봉헌, 축도, 광고, 마침)은 원래 슬라이드 그대로 쓰고 찬양만 바꿉니다.</small></p>`
+      ${tpl.data ? `<p>✅ <b>${esc(tpl.name)}</b><br><small>구역 ${tpl.analysis ? tpl.analysis.sections.length : "?"}개 · 찬양이 아닌 부분(예배 시작, 사도신경, 기도·봉독·설교 카드, 말씀, 봉헌, 주기도문, 광고, 마침)은 원래 슬라이드 그대로 쓰고 찬양만 바꿉니다.</small></p>`
         : `<p><small>교회에서 쓰는 PPT 파일을 한 번 넣어 두면, 그 파일을 그대로 틀로 써서 매주 찬양만 바꿔 만듭니다. (파일은 이 휴대폰 안에만 저장됩니다)</small></p>`}
       <div class="row2"><button class="primary" id="tplPick">${tpl.data ? "다른 틀로 바꾸기" : "교회 PPT 틀 넣기"}</button>
         <button id="tplClear" ${tpl.data ? "" : "disabled"}>틀 지우기</button></div>
@@ -400,7 +410,7 @@ function renderDesign(main) {
       if (type === "range") return `<label class="field"><span>${label}: <b id="dimV">${v}</b></span><input type="range" min="${a}" max="${b}" data-p="${p}" value="${v}"></label>`;
       return `<label class="field"><span>${label}</span><input type="${type}" data-p="${p}" value="${esc(v)}" ${a != null ? `min="${a}" max="${b}"` : ""} ${step ? `step="${step}"` : ""}></label>`;
     }).join("")}</details>`).join("")}
-    <p class="hint">"Connection 목청" 은 보내주신 PPT 를 그대로 옮긴 디자인입니다 (글꼴 NanumSquare Neo, 아래 문구, 파트 제목 슬라이드, 십자가 순서 카드).
+    <p class="hint">"First Kingdom 목청" 은 보내주신 PPT 를 그대로 옮긴 디자인입니다 (글꼴 NanumSquare Neo, 아래 문구, 파트 제목 슬라이드, 십자가 순서 카드).
       글꼴은 PPT 를 여는 컴퓨터에 설치되어 있어야 그대로 보입니다.</p>`;
   const drawPv = () => {
     const pv = $("#pv");
@@ -476,7 +486,7 @@ function renderHelp(main) {
     <h3>⛪ 우리 교회 PPT 틀로 만들기 (추천)</h3>
     <p>1. [디자인] → <b>[교회 PPT 틀 넣기]</b> 에서 교회 PPT 파일을 한 번 고릅니다. (휴대폰 안에만 저장)<br>
     2. [예배 순서] 가 교회 PPT 순서 그대로 채워집니다.<br>
-    &nbsp;&nbsp;· 📌 항목(예배가 곧 시작됩니다, 사도신경, 대표기도·봉독·설교 카드, 말씀, 봉헌, 축도, 광고, 마침)은 <b>원래 슬라이드 그대로</b> — 눌러서 이번 주 이름·설교 제목·광고 글자만 고치세요.<br>
+    &nbsp;&nbsp;· 📌 항목(예배가 곧 시작됩니다, 사도신경, 대표기도·봉독·설교 카드, 말씀, 봉헌, 주기도문, 광고, 마침)은 <b>원래 슬라이드 그대로</b> — 눌러서 이번 주 이름·설교 제목·광고 글자만 고치세요.<br>
     &nbsp;&nbsp;· 🎵 찬양을 눌러 <b>[📚 보관함에서 고르기]</b> 로 이번 주 곡으로 바꾸세요.<br>
     3. [▶ 예배 전체 PPT 만들기] — 구역(섹션)도 교회 PPT 처럼 <code>곡(v1)</code> <code>곡(c)</code> 로 나뉩니다.</p>
     <h3>📖 말씀 본문</h3>
@@ -684,7 +694,7 @@ async function pickTemplate() {
     await T.saveTemplate(f.name, data);
     Object.assign(tpl, { name: f.name, data, analysis, scriptureInfo: (i) => T.scriptureSectionInfo(analysis, i) });
     // 미리보기도 교회 PPT 와 같은 모양으로
-    const nd = S.normalizeDesign(S.presetDesign("Connection 목청"));
+    const nd = S.normalizeDesign(S.presetDesign("First Kingdom 목청"));
     try { nd.cardImage = await urlToDataUrl(nd.cardImageUrl); } catch { /* 없음 */ }
     delete nd.cardImageUrl;
     nd.linesPerSlide = state.design.linesPerSlide || 2;
@@ -1024,18 +1034,19 @@ function attachTeamAutocomplete(input, onPick, suggest = teamSuggestions, keepPa
 }
 
 // ------------------------------------------------------------------ 목민 청년부 PPT (기본 틀, 앱에 들어 있음)
-const CHURCH = { name: "목민 청년부 PPT", url: "church/mokmin.pptx" };
+const CHURCH = { name: "목민 청년부 PPT", url: "church/mokmin.pptx", version: "2027-first-kingdom" };   // 틀 PPT 를 바꾸면 version 도 바꿀 것
 
 async function ensureChurchTemplate() {
   if (tpl.data) return true;
   busy("목민 청년부 PPT 틀을 받는 중... (처음 한 번, 약 25MB)");
   try {
-    const res = await fetch(CHURCH.url);
+    const res = await fetch(CHURCH.url, { cache: "no-cache" });
     if (!res.ok) throw new Error("틀 파일을 받지 못했습니다.");
     const data = await res.arrayBuffer();
     const T = await tplModule();
     const analysis = await T.analyzeTemplate(data);
     await T.saveTemplate(CHURCH.name, data);
+    save("cppt.churchTpl", CHURCH.version);
     Object.assign(tpl, { name: CHURCH.name, data, analysis, scriptureInfo: (i) => T.scriptureSectionInfo(analysis, i) });
     for (const b of analysis.blocks) if (b.kind === "song" && b.song && !findInLibrary(b.song.title)) state.library[b.song.title] = L.songToText(b.song);
     busy();
@@ -1074,7 +1085,7 @@ async function makeChurchPpt() {
   if (!(await ensureChurchTemplate())) return;
   if (!hasFixed()) {
     const n = state.service.items.filter((it) => it.kind === "song").length;
-    if (!confirm(`예배 순서를 목민 청년부 PPT 구성(예배 시작 · 사도신경 · 찬양 · 대표기도 · 말씀 · 봉헌 · 축도 · 광고 · 마침)으로 맞출까요?${n ? `\n지금 넣은 찬양 ${n}곡은 찬양 자리에 차례로 들어갑니다.` : ""}`)) return;
+    if (!confirm(`예배 순서를 목민 청년부 PPT 구성(예배 시작 · 사도신경 · 찬양 · 대표기도 · 말씀 · 봉헌 · 주기도문 · 광고 · 마침)으로 맞출까요?${n ? `\n지금 넣은 찬양 ${n}곡은 찬양 자리에 차례로 들어갑니다.` : ""}`)) return;
     await fitServiceToChurch();
     render();
     toast("목민 청년부 구성으로 맞췄습니다. 📌 항목(기도자·설교·광고)을 확인하고 다시 누르세요.", 6000);
