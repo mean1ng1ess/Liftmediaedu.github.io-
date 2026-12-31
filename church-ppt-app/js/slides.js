@@ -44,7 +44,7 @@ export function defaultDesign() {
     titleStyle: style({ size: 60 }), headingStyle: style({ size: 40, color: "#FFE08A" }),
     bodyStyle: style({ size: 34, bold: false }), contentAlign: "left", scriptureAlign: "",  // "" = 본문 정렬과 같게
     linesPerSlide: 2, songTitleSlide: false, blankAfterSong: true, sectionMode: "part", versesPerSlide: 3, autoShrink: true,
-    // 모든 슬라이드 아래 문구 (예: 2027 First Kingdom 목청)
+    // 모든 슬라이드 아래 문구 (예: 2027 First Kingdom)
     footerText: "", footerStyle: style({ size: 14, bold: false, shadow: false, color: "#BFBFBF" }),
     partTitleSlide: false,          // 파트(Verse/Chorus..)마다 곡 제목 슬라이드로 시작
     sectionNaming: "long",          // long: "곡 - Verse 1"  /  short: "곡(v1)"
@@ -62,8 +62,8 @@ export const PRESETS = {
     bodyStyle: style({ size: 34, color: "#2B2B2B", bold: false, shadow: false }),
   },
   "네이비": { bgColor: "#16233F", headingStyle: style({ size: 40, color: "#9CC3FF" }) },
-  // 사용자 PPT(2027 First Kingdom 목청)를 그대로 옮긴 디자인
-  "First Kingdom 목청": (() => {
+  // 사용자 PPT(2027 First Kingdom)를 그대로 옮긴 디자인
+  "First Kingdom": (() => {
     const nn = "NanumSquare Neo Regular";
     const w = (o) => style({ font: nn, color: "#FFFFFF", shadow: false, glow: true, ...o });
     return {
@@ -72,7 +72,7 @@ export const PRESETS = {
       headingStyle: w({ size: 44 }), bodyStyle: w({ size: 36 }), contentAlign: "center", scriptureAlign: "left",
       labelStyle: style({ font: nn, size: 16, bold: false, shadow: false, color: "#BFBFBF" }),
       linesPerSlide: 2, blankAfterSong: false, partTitleSlide: true, sectionNaming: "short",
-      footerText: "2027 First Kingdom 목청", footerStyle: style({ font: nn, size: 14, bold: false, shadow: false, color: "#BFBFBF" }),
+      footerText: "2027 First Kingdom", footerStyle: style({ font: nn, size: 14, bold: false, shadow: false, color: "#BFBFBF" }),
       cardImageUrl: "assets/connection-cross.jpg", cardTitleStyle: w({ size: 60 }), cardSubStyle: w({ size: 44 }),
     };
   })(),
@@ -88,8 +88,8 @@ export function normalizeDesign(d) {
   const out = { ...base, ...(d || {}) };
   for (const k of ["lyrics", "labelStyle", "titleStyle", "headingStyle", "bodyStyle", "footerStyle", "cardTitleStyle", "cardSubStyle"]) out[k] = { ...base[k], ...(d && d[k]) };
   // 2027년: Connection -> First Kingdom (예전에 저장된 디자인도 바꿔 줌)
-  if (out.name === "Connection 목청") out.name = "First Kingdom 목청";
-  if (out.footerText === "2026 Connection 목청") out.footerText = "2027 First Kingdom 목청";
+  if (out.name === "Connection 목청" || out.name === "First Kingdom 목청") out.name = "First Kingdom";
+  if (out.footerText === "2026 Connection 목청" || out.footerText === "2027 First Kingdom 목청") out.footerText = "2027 First Kingdom";
   return out;
 }
 

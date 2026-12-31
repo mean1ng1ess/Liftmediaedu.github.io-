@@ -363,7 +363,7 @@ const DESIGN_FIELDS = [
     ["sectionMode", "PPT 구역 나누기", "select", [["part", "파트마다 (Verse/Chorus/Bridge)"], ["song", "곡마다"]]],
     ["sectionNaming", "구역 이름", "select", [["long", "곡 - Verse 1"], ["short", "곡(v1) · 곡(c) · 곡(b)"]]],
     ["partTitleSlide", "파트마다 곡 제목 슬라이드로 시작", "check"],
-    ["footerText", "모든 장 아래 문구 (예: 2027 First Kingdom 목청)", "text"],
+    ["footerText", "모든 장 아래 문구 (예: 2027 First Kingdom)", "text"],
     ["cardImage", "순서 카드 배경 (대표기도·봉독·설교·봉헌)", "image"],
     ["showLabel", "구석에 파트 이름 표시", "check"], ["showSongTitle", "곡 첫 장에 제목 작게", "check"],
     ["songTitleSlide", "곡마다 제목 슬라이드", "check"], ["blankAfterSong", "곡 끝에 빈 슬라이드", "check"], ["autoShrink", "넘치면 글자 줄이기", "check"]]],
@@ -410,7 +410,7 @@ function renderDesign(main) {
       if (type === "range") return `<label class="field"><span>${label}: <b id="dimV">${v}</b></span><input type="range" min="${a}" max="${b}" data-p="${p}" value="${v}"></label>`;
       return `<label class="field"><span>${label}</span><input type="${type}" data-p="${p}" value="${esc(v)}" ${a != null ? `min="${a}" max="${b}"` : ""} ${step ? `step="${step}"` : ""}></label>`;
     }).join("")}</details>`).join("")}
-    <p class="hint">"First Kingdom 목청" 은 보내주신 PPT 를 그대로 옮긴 디자인입니다 (글꼴 NanumSquare Neo, 아래 문구, 파트 제목 슬라이드, 십자가 순서 카드).
+    <p class="hint">"First Kingdom" 은 보내주신 PPT 를 그대로 옮긴 디자인입니다 (글꼴 NanumSquare Neo, 아래 문구, 파트 제목 슬라이드, 십자가 순서 카드).
       글꼴은 PPT 를 여는 컴퓨터에 설치되어 있어야 그대로 보입니다.</p>`;
   const drawPv = () => {
     const pv = $("#pv");
@@ -694,7 +694,7 @@ async function pickTemplate() {
     await T.saveTemplate(f.name, data);
     Object.assign(tpl, { name: f.name, data, analysis, scriptureInfo: (i) => T.scriptureSectionInfo(analysis, i) });
     // 미리보기도 교회 PPT 와 같은 모양으로
-    const nd = S.normalizeDesign(S.presetDesign("First Kingdom 목청"));
+    const nd = S.normalizeDesign(S.presetDesign("First Kingdom"));
     try { nd.cardImage = await urlToDataUrl(nd.cardImageUrl); } catch { /* 없음 */ }
     delete nd.cardImageUrl;
     nd.linesPerSlide = state.design.linesPerSlide || 2;
@@ -1034,7 +1034,7 @@ function attachTeamAutocomplete(input, onPick, suggest = teamSuggestions, keepPa
 }
 
 // ------------------------------------------------------------------ 목민 청년부 PPT (기본 틀, 앱에 들어 있음)
-const CHURCH = { name: "목민 청년부 PPT", url: "church/mokmin.pptx", version: "2027-first-kingdom" };   // 틀 PPT 를 바꾸면 version 도 바꿀 것
+const CHURCH = { name: "목민 청년부 PPT", url: "church/mokmin.pptx", version: "2027-first-kingdom-2" };   // 틀 PPT 를 바꾸면 version 도 바꿀 것
 
 async function ensureChurchTemplate() {
   if (tpl.data) return true;
