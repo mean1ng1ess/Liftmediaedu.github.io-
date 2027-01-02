@@ -444,6 +444,19 @@ export async function buildFromTemplate(data, items, { linesPerSlide = 2 } = {})
   }
   zip.file("ppt/presentation.xml", ser(z.pres));
   zip.file("ppt/_rels/presentation.xml.rels", ser(z.presRels));
+  // 파일 종류 등록이 빠진 그림·영상이 있으면 PowerPoint 가 "복구" 창을 띄우므로 채워 넣는다
+  const MIME = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", gif: "image/gif", bmp: "image/bmp", tif: "image/tiff", tiff: "image/tiff",
+    svg: "image/svg+xml", emf: "image/x-emf", wmf: "image/x-wmf", mp4: "video/mp4", m4v: "video/mp4", mov: "video/quicktime", mp3: "audio/mpeg", m4a: "audio/mp4", wav: "audio/wav" };
+  const have = new Set(els(ct, "ct", "Default").map((d) => (d.getAttribute("Extension") || "").toLowerCase()));
+  const over = new Set(els(ct, "ct", "Override").map((o) => o.getAttribute("PartName")));
+  for (const f of Object.keys(zip.files)) {
+    const ext = (/\.([^./]+)$/.exec(f) || [])[1];
+    if (!ext || zip.files[f].dir || have.has(ext.toLowerCase()) || over.has("/" + f) || !MIME[ext.toLowerCase()]) continue;
+    const d = ct.createElementNS(NS.ct, "Default");
+    d.setAttribute("Extension", ext); d.setAttribute("ContentType", MIME[ext.toLowerCase()]);
+    ct.documentElement.insertBefore(d, ct.documentElement.firstChild);
+    have.add(ext.toLowerCase());
+  }
   zip.file("[Content_Types].xml", ser(ct));
   return zip.generateAsync({ type: "blob", compression: "DEFLATE", compressionOptions: { level: 3 },
     mimeType: "application/vnd.openxmlformats-officedocument.presentationml.presentation" });
