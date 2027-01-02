@@ -1034,7 +1034,7 @@ function attachTeamAutocomplete(input, onPick, suggest = teamSuggestions, keepPa
 }
 
 // ------------------------------------------------------------------ 목민 청년부 PPT (기본 틀, 앱에 들어 있음)
-const CHURCH = { name: "목민 청년부 PPT", url: "church/mokmin.pptx", version: "2027-first-kingdom-2" };   // 틀 PPT 를 바꾸면 version 도 바꿀 것
+const CHURCH = { name: "목민 청년부 PPT", url: "church/mokmin.pptx", version: "2027-first-kingdom-3" };   // 틀 PPT 를 바꾸면 version 도 바꿀 것
 
 async function ensureChurchTemplate() {
   if (tpl.data) return true;
